@@ -16,8 +16,9 @@
  * Global flags: --rpc URL, --token T, --gateway URL, --gateway-token T,
  *               --home DIR, --json, --suffix HOST_SUFFIX
  */
-import { realpathSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveConfig, type CliFlags } from "./config.js";
 import { FractalClient } from "./client.js";
 import { deploy } from "./deploy.js";
@@ -130,6 +131,26 @@ Flags:
   --json               machine-readable output
 `;
 
+/**
+ * The CLI version, read from the package's `package.json` (the entry lives in
+ * `src/` in dev and `dist/` when published — one level below the manifest).
+ */
+function readCliVersion(): string {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    for (const candidate of [join(here, "..", "package.json"), join(here, "..", "..", "package.json")]) {
+      if (!existsSync(candidate)) continue;
+      const v = JSON.parse(readFileSync(candidate, "utf8")) as { name?: string; version?: string };
+      if (v.name === "@sierpinskichain/fractal" && v.version) return v.version;
+    }
+  } catch {
+    // fall through
+  }
+  return "0.0.0";
+}
+
+const CLI_VERSION = readCliVersion();
+
 async function main(argv: string[]): Promise<number> {
   const parsed = parseArgs(argv);
   const [cmd, sub, ...rest] = parsed.positional;
@@ -140,7 +161,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (cmd === "version") {
-    console.log("fractal 0.1.0");
+    console.log(`fractal ${CLI_VERSION}`);
     return 0;
   }
 
