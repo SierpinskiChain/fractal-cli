@@ -1,0 +1,50 @@
+{
+  "name": "@sierpinskichain/fractal",
+  "version": "0.1.0",
+  "description": "Fractal CLI — deploy static sites to SierpinskiChain, manage sites, domains and fees",
+  "type": "module",
+  "bin": {
+    "fractal": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run test && bun run typecheck && bun run build"
+  },
+  "dependencies": {
+    "@sierpinskichain/sdk": "^1.11.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/bun": "latest",
+    "@types/node": "^22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "sierpinski",
+    "fractal",
+    "cli",
+    "hosting",
+    "static-site"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SierpinskiChain/fractal-cli.git"
+  },
+  "homepage": "https://github.com/SierpinskiChain/fractal-cli#readme",
+  "bugs": {
+    "url": "https://github.com/SierpinskiChain/fractal-cli/issues"
+  },
+  "license": "MIT"
+}

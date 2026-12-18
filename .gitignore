@@ -1,0 +1,5 @@
+# Build output (compiled CLI) and local installs
+dist/
+node_modules/
+bun.lock
+.DS_Store
