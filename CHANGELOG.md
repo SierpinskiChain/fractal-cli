@@ -3,6 +3,15 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.1.1 — 2026-12-19
+
+### Fixed
+- **The CLI did nothing when run via `npx` or a global install.** `isMain()`
+  compared `import.meta.url` to `process.argv[1]`, but `npm`/`npx` invoke the
+  bin through a symlink (`.bin/fractal` → `dist/cli.js`), so the paths differed
+  and `main()` never ran — the process exited 0 with no output. `isMain()` now
+  resolves symlinks (`realpathSync`) before comparing.
+
 ## 0.1.0 — 2026-12-19
 
 ### Added

@@ -16,6 +16,7 @@
  * Global flags: --rpc URL, --token T, --gateway URL, --gateway-token T,
  *               --home DIR, --json, --suffix HOST_SUFFIX
  */
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolveConfig, type CliFlags } from "./config.js";
 import { FractalClient } from "./client.js";
@@ -336,13 +337,22 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
+/**
+ * True when this module is the entry point. `npx` and `npm i -g` invoke the
+ * bin through a symlink (`.bin/fractal` → `dist/cli.js`), so `process.argv[1]`
+ * is the link path, not the real file — resolve symlinks before comparing.
+ */
 function isMain(): boolean {
   const entry = process.argv[1];
   if (!entry) return false;
   try {
-    return import.meta.url === pathToFileURL(entry).href;
+    return import.meta.url === pathToFileURL(realpathSync(entry)).href;
   } catch {
-    return false;
+    try {
+      return import.meta.url === pathToFileURL(entry).href;
+    } catch {
+      return false;
+    }
   }
 }
 

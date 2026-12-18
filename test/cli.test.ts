@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "../src/cli.js";
@@ -7,6 +8,21 @@ import { createWallet, loadMnemonic, principalOf, walletAddress, signCallerAuth 
 import { FractalClient } from "../src/client.js";
 import { deploy, findOutputDir } from "../src/deploy.js";
 import { resolveConfig } from "../src/config.js";
+
+describe("built bin (symlink / npx)", () => {
+  test("runs main() when invoked through a symlinked bin", () => {
+    // npm/npx run the bin via `.bin/fractal` → dist/cli.js (a symlink), so
+    // process.argv[1] is the link path, not the real file.
+    const dir = mkdtempSync(join(tmpdir(), "fractal-bin-"));
+    const built = join(import.meta.dir, "..", "dist", "cli.js");
+    if (!existsSync(built)) return; // requires `bun run build` first
+    const link = join(dir, "fractal");
+    symlinkSync(built, link);
+    const out = spawnSync(process.execPath, [link, "version"], { encoding: "utf8" });
+    expect(out.status).toBe(0);
+    expect(out.stdout.trim()).toMatch(/^fractal \d+\.\d+\.\d+/);
+  });
+});
 
 describe("parseArgs", () => {
   test("positional + string flags", () => {
