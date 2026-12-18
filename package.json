@@ -21,7 +21,7 @@
     "prepublishOnly": "bun run test && bun run typecheck && bun run build"
   },
   "dependencies": {
-    "@sierpinskichain/sdk": "^1.11.0"
+    "@sierpinskichain/sdk": "^1.12.0"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
