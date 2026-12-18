@@ -3,6 +3,12 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.1.2 — 2026-12-19
+
+### Fixed
+- `fractal version` now reads the version from the package's `package.json`
+  instead of a hardcoded string (0.1.1 printed `fractal 0.1.0`).
+
 ## 0.1.1 — 2026-12-19
 
 ### Fixed
