@@ -3,15 +3,21 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.1 — 2026-12-19
+
+### Changed
+- Default endpoints now use the public host `https://fractal.sierpinskichain.com`
+  (`--rpc .../api/rpc`, `--gateway .../api/gw`) — a Worker custom domain on the
+  `fractal` Pages project. (0.3.0 used the underlying `*.pages.dev` host.)
+
 ## 0.3.0 — 2026-12-19
 
 ### Changed
-- Default endpoints now point at the **testnet** public proxies:
-  `--rpc https://fractal-4rv.pages.dev/api/rpc` and
-  `--gateway https://fractal-4rv.pages.dev/api/gw` (Cloudflare Pages Functions
-  in `apps/fractal-proxy`; they hold the node bearer and gateway write token
-  server-side, so `--token` / `--gateway-token` are optional).
-  `fractal.sierpinskichain.com` is the same deployment.
+- Default endpoints now point at the **testnet** public proxies
+  (Cloudflare Pages Functions in `apps/fractal-proxy`; they hold the node bearer
+  and gateway write token server-side, so `--token` / `--gateway-token` are
+  optional). 0.3.0 used `fractal-4rv.pages.dev`; 0.3.1 uses the
+  `fractal.sierpinskichain.com` custom domain.
 
 ### Fixed
 - Signed writes (`sitePublish`, `siteRenew`, …) sent `caller_principal` as a

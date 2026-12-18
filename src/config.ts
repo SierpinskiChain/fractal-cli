@@ -22,12 +22,11 @@ export interface CliConfig {
 }
 
 // Testnet defaults — overridable with `--rpc` / `--gateway` (or FRACTAL_RPC /
-// FRACTAL_GATEWAY). The public endpoints are Cloudflare Pages Functions that
-// hold the node bearer / gateway write token server-side (apps/fractal-proxy,
-// project `fractal`). These are the Pages host; `fractal.sierpinskichain.com`
-// is the same deployment once its DNS record is in place.
-export const DEFAULT_RPC_URL = "https://fractal-4rv.pages.dev/api/rpc";
-export const DEFAULT_GATEWAY_URL = "https://fractal-4rv.pages.dev/api/gw";
+// FRACTAL_GATEWAY). `fractal.sierpinskichain.com` is a Worker custom domain
+// on top of the Cloudflare Pages project `fractal` (apps/fractal-proxy): its
+// Functions hold the node bearer / gateway write token server-side.
+export const DEFAULT_RPC_URL = "https://fractal.sierpinskichain.com/api/rpc";
+export const DEFAULT_GATEWAY_URL = "https://fractal.sierpinskichain.com/api/gw";
 export const DEFAULT_HOST_SUFFIX = "spcapp.net";
 
 export interface CliFlags {
