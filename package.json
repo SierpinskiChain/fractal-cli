@@ -1,6 +1,6 @@
 {
   "name": "@sierpinskichain/fractal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fractal CLI — deploy static sites to SierpinskiChain, manage sites, domains and fees",
   "type": "module",
   "bin": {
