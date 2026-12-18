@@ -112,6 +112,26 @@ describe("FractalClient", () => {
     expect(publish.params.caller_sig_version).toBe(3);
     expect(calls.filter((c) => c.method === "chainId").length).toBe(1);
   });
+
+  test("publishSite throws when the node rejects the write (accepted:false)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "fractal-home-"));
+    const { wallet } = createWallet(join(dir, "wallet"));
+    const config = resolveConfig({ rpc: "http://node.test", gateway: "http://gw.test" }, {});
+    const client = new FractalClient(config, wallet);
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { method: string; id: number };
+      const result = body.method === "chainId" ? { chain_id: 1 } : { accepted: false, error: "insufficient balance for site fee" };
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: body.id, result }), { headers: { "content-type": "application/json" } });
+    }) as unknown as typeof fetch;
+    try {
+      await expect(client.publishSite({ name: "myapp", manifestHash: "ab".repeat(32) })).rejects.toThrow(
+        /sitePublish: insufficient balance for site fee/,
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
 });
 
 describe("deploy", () => {

@@ -3,6 +3,14 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.2 — 2026-12-19
+
+### Fixed
+- `deploy` no longer reports success when the node rejects the write (e.g.
+  "insufficient balance for site fee"). The node answers a rejected write as
+  `{accepted:false, error}`, which the CLI printed as `deployed` with an empty
+  status; it now throws `sitePublish: <error>` and exits 1.
+
 ## 0.3.1 — 2026-12-19
 
 ### Changed

@@ -57,7 +57,7 @@ export class FractalClient {
     const addr = address ?? this.address;
     const chainId = await this.chainId();
     const fields = signCallerAuth(this.#wallet, method, { chainId });
-    return this.sdk.rpc<T>(method, {
+    const raw = await this.sdk.rpc<T>(method, {
       ...params,
       address: addr,
       // The node resolves a string `caller_principal` as an `.sp` address
@@ -67,6 +67,13 @@ export class FractalClient {
       caller_principal: addr,
       ...fields,
     });
+    // A rejected write comes back as a normal result: {accepted:false, error}.
+    // Surface it instead of reporting a successful deploy with no status.
+    if (raw && typeof raw === "object" && (raw as { accepted?: unknown }).accepted === false) {
+      const err = (raw as { error?: unknown }).error;
+      throw new Error(`${method}: ${typeof err === "string" && err.length > 0 ? err : "rejected"}`);
+    }
+    return raw;
   }
 
   async publishSite(ref: SiteRef): Promise<SitePublishResult> {
