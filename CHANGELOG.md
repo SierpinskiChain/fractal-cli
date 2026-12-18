@@ -3,6 +3,22 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.0 — 2026-12-19
+
+### Changed
+- Default endpoints now point at the **testnet** public proxies:
+  `--rpc https://fractal-4rv.pages.dev/api/rpc` and
+  `--gateway https://fractal-4rv.pages.dev/api/gw` (Cloudflare Pages Functions
+  in `apps/fractal-proxy`; they hold the node bearer and gateway write token
+  server-side, so `--token` / `--gateway-token` are optional).
+  `fractal.sierpinskichain.com` is the same deployment.
+
+### Fixed
+- Signed writes (`sitePublish`, `siteRenew`, …) sent `caller_principal` as a
+  decimal string; the node reads a string `caller_principal` as an `.sp`
+  address, so every write failed with "Caller principal/signature mismatch".
+  Send the `.sp` address instead (same as the SDK's `SiteClient`).
+
 ## 0.2.0 — 2026-12-19
 
 ### Added
