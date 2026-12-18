@@ -3,6 +3,16 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.2.0 — 2026-12-19
+
+### Added
+- `fractal domain add <domain> --site <name>` now generates a challenge (or
+  takes `--challenge`) and prints the DNS TXT record to publish:
+  `_fractal.<domain>  TXT  fractal-verify=<hex>`.
+- `fractal domain verify <domain>` — checks the TXT with the node's resolver
+  and activates the domain (`siteDomainVerify`).
+- `--json` for `domain add` includes the `txt` record.
+
 ## 0.1.2 — 2026-12-19
 
 ### Fixed
