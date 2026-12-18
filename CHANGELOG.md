@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
+documented in this file.
+
+## 0.1.0 — 2026-12-19
+
+### Added
+- Initial release. Deploy static sites to SierpinskiChain and serve them from
+  the Fractal edge at `https://<name>.spcapp.net`.
+- `fractal login` — create/reuse the local wallet (`~/.fractal/wallet`, or
+  `FRACTAL_MNEMONIC` for CI); prints the derived v3 `.sp` address.
+- `fractal deploy [dir] --name N` — build (if a `build` script exists) →
+  manifest (`buildManifest`) → upload blobs + manifest to the blob gateway →
+  `sitePublish` (fee paid in SPC). Flags: `--entry`, `--fallback`,
+  `--periods 1..12`, `--no-build`, `--out DIR`, `--routes FILE`, `--clean-urls`.
+- `fractal site ls | get | renew | retire`; `fractal domain add | rm`;
+  `fractal wallet address | balance | send <to> <amount>`.
+- `fractal.json` route config (redirects / rewrites / headers / cleanUrls /
+  notFound), folded into the manifest and signed via `manifest_hash`.
+- Writes are signed with the wallet's v3 hybrid (Ed25519 ‖ ML-DSA-65) key
+  (`signCallerAuthPq`).
+- Node-compatible bin (`dist/cli.js`, `#!/usr/bin/env node`), so
+  `npx @sierpinskichain/fractal …` and a global install both work on Node 18+.
