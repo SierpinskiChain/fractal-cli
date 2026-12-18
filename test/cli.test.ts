@@ -107,7 +107,7 @@ describe("FractalClient", () => {
     expect(publish.params.periods).toBe(2);
     expect(publish.params.entry).toBe("/index.html");
     expect(publish.params.address).toBe(walletAddress(wallet));
-    expect(publish.params.caller_principal).toBe(principalOf(walletAddress(wallet)).toString());
+    expect(publish.params.caller_principal).toBe(walletAddress(wallet));
     expect(publish.params.caller_alg).toBe(4);
     expect(publish.params.caller_sig_version).toBe(3);
     expect(calls.filter((c) => c.method === "chainId").length).toBe(1);

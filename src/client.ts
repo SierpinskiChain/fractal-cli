@@ -10,7 +10,7 @@ import {
   type SiteRecord,
 } from "@sierpinskichain/sdk";
 import type { CliConfig } from "./config.js";
-import { principalOf, signCallerAuth, walletAddress } from "./wallet.js";
+import { signCallerAuth, walletAddress } from "./wallet.js";
 
 export interface SiteRef {
   name: string;
@@ -55,13 +55,16 @@ export class FractalClient {
    */
   async #signedWrite<T>(method: string, params: Record<string, unknown>, address?: string): Promise<T> {
     const addr = address ?? this.address;
-    const principal = principalOf(addr);
     const chainId = await this.chainId();
     const fields = signCallerAuth(this.#wallet, method, { chainId });
     return this.sdk.rpc<T>(method, {
       ...params,
       address: addr,
-      caller_principal: principal.toString(),
+      // The node resolves a string `caller_principal` as an `.sp` address
+      // (`hashAddressToU64`); a decimal string would be hashed as if it were
+      // an address and fail the caller check. The SDK's SiteClient sends the
+      // same address string.
+      caller_principal: addr,
       ...fields,
     });
   }
