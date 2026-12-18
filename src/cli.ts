@@ -16,6 +16,7 @@
  * Global flags: --rpc URL, --token T, --gateway URL, --gateway-token T,
  *               --home DIR, --json, --suffix HOST_SUFFIX
  */
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,7 +29,7 @@ import {
   walletAddress,
   walletFromMnemonic,
 } from "./wallet.js";
-import type { SiteRecord } from "@sierpinskichain/sdk";
+import { domainTxtRecord, type SiteRecord } from "@sierpinskichain/sdk";
 
 interface Parsed {
   positional: string[];
@@ -118,6 +119,8 @@ Commands:
   site renew <name> [--periods N]      extend the hosting period (1..12)
   site retire <name>                   retire a site
   domain add <domain> --site <name> [--periods N] [--challenge HEX]
+        (prints the DNS TXT record to publish: _fractal.<domain> TXT fractal-verify=<hex>)
+  domain verify <domain>               check the TXT challenge and activate the domain
   domain rm <domain>
   wallet address | balance | send <to> <amount>
 
@@ -295,9 +298,30 @@ async function main(argv: string[]): Promise<number> {
             return 2;
           }
           const record = await client.getSite({ name: siteName });
-          const res = await client.addDomain(record.site_id, domain, num(parsed, "periods", 1), str(parsed, "challenge"));
+          // A challenge proves domain control via a DNS TXT record the owner publishes.
+          const challenge = (str(parsed, "challenge") ?? randomBytes(16).toString("hex")).toLowerCase();
+          const res = await client.addDomain(record.site_id, domain, num(parsed, "periods", 1), challenge);
+          const txt = domainTxtRecord(domain, challenge);
+          if (json) console.log(JSON.stringify({ ...res, domain, txt }));
+          else {
+            console.log(`add ${domain} → ${siteName}: ${res.status}${res.pending ? " (pending)" : ""}`);
+            console.log("");
+            console.log("Publish this DNS TXT record to prove domain control, then run:");
+            console.log(`  fractal domain verify ${domain}`);
+            console.log("");
+            console.log(`  ${txt.name}  ${txt.type}  ${txt.value}`);
+          }
+          return 0;
+        }
+        case "verify": {
+          const domain = rest[0];
+          if (!domain) {
+            console.error("domain verify: a domain is required");
+            return 2;
+          }
+          const res = await client.verifyDomain(domain);
           if (json) console.log(JSON.stringify(res));
-          else console.log(`add ${domain} → ${siteName}: ${res.status}${res.pending ? " (pending)" : ""}`);
+          else console.log(`verify ${domain}: ${res.status}${res.pending ? " (pending — active after the next block)" : ""}`);
           return 0;
         }
         case "rm":

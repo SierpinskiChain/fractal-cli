@@ -99,6 +99,11 @@ export class FractalClient {
     return { status: String(raw.status ?? ""), pending: raw.pending === true };
   }
 
+  async verifyDomain(domain: string): Promise<SitePublishResult> {
+    const raw = await this.#signedWrite<Record<string, unknown>>("siteDomainVerify", { domain });
+    return { status: String(raw.status ?? ""), pending: raw.pending === true };
+  }
+
   async removeDomain(domain: string): Promise<SitePublishResult> {
     const raw = await this.#signedWrite<Record<string, unknown>>("siteDomainDel", { domain });
     return { status: String(raw.status ?? ""), pending: raw.pending === true };
