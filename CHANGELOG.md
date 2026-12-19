@@ -3,7 +3,7 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
-## Unreleased
+## 0.3.3 — 2026-12-19
 
 ### Changed
 - `login` now creates a **BIP39 24-word (256-bit)** wallet — the Sierpinski
