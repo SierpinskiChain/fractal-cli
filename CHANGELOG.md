@@ -3,6 +3,15 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## Unreleased
+
+### Changed
+- `login` now creates a **BIP39 24-word (256-bit)** wallet — the Sierpinski
+  wallet standard — by using the SDK's new default for `HdWallet.generate()`
+  (`@sierpinskichain/sdk` `^1.13.0`). Existing 12-word wallets keep working;
+  importing a 12/15/18/21/24-word BIP39 (or legacy 16/17-word) phrase is
+  unchanged.
+
 ## 0.3.2 — 2026-12-19
 
 ### Fixed
