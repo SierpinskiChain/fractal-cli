@@ -17,8 +17,9 @@ export interface CliConfig {
   gatewayUrl: string;
   /** Optional write token for the gateway (`PUT /blob/:hash`). */
   gatewayToken?: string;
-  /** Default host suffix for sites. */
-  hostSuffix: string;
+  /** Optional host-suffix override (flag/env). When unset the deploy uses the
+   *  chain's suffix: `spcapp.dev` on testnet (chain id 2), `spcapp.net` else. */
+  hostSuffix?: string;
 }
 
 // Testnet defaults — overridable with `--rpc` / `--gateway` (or FRACTAL_RPC /
@@ -28,6 +29,12 @@ export interface CliConfig {
 export const DEFAULT_RPC_URL = "https://fractal.sierpinskichain.com/api/rpc";
 export const DEFAULT_GATEWAY_URL = "https://fractal.sierpinskichain.com/api/gw";
 export const DEFAULT_HOST_SUFFIX = "spcapp.net";
+export const TESTNET_HOST_SUFFIX = "spcapp.dev";
+
+/** The site host suffix for a chain id — mirrors the node (`SiteEngine.hostSuffixForChain`) and the SDK. */
+export function hostSuffixForChain(chainId: number | bigint): string {
+  return Number(chainId) === 2 ? TESTNET_HOST_SUFFIX : DEFAULT_HOST_SUFFIX;
+}
 
 export interface CliFlags {
   rpc?: string;
@@ -53,6 +60,6 @@ export function resolveConfig(flags: CliFlags = {}, env: Record<string, string |
     ...(rpcToken ? { rpcToken } : {}),
     gatewayUrl,
     ...(gatewayToken ? { gatewayToken } : {}),
-    hostSuffix: flags.hostSuffix ?? env.FRACTAL_HOST_SUFFIX ?? DEFAULT_HOST_SUFFIX,
+    hostSuffix: flags.hostSuffix ?? env.FRACTAL_HOST_SUFFIX,
   };
 }

@@ -17,6 +17,7 @@ import {
   type UploadStats,
 } from "@sierpinskichain/sdk";
 import type { FractalClient } from "./client.js";
+import { hostSuffixForChain } from "./config.js";
 
 export interface DeployOptions {
   /** Directory to deploy (default `.`). */
@@ -41,6 +42,9 @@ export interface DeployOptions {
   routes?: Routes;
   /** Explicit routes file path (overrides auto-discovery of `fractal.json`). */
   routesFile?: string;
+  /** Explicit site host suffix (default: from the chain — `spcapp.dev` on
+   *  testnet, `spcapp.net` on mainnet). */
+  hostSuffix?: string;
   /** Log progress lines. */
   log?: (line: string) => void;
 }
@@ -87,6 +91,9 @@ export async function deploy(
 ): Promise<DeployResult> {
   const log = opts.log ?? (() => {});
   const root = resolve(opts.dir || ".");
+  // Site host suffix: explicit override → the chain's suffix (spcapp.dev on
+  // testnet / chain id 2, spcapp.net otherwise).
+  const suffix = opts.hostSuffix ?? hostSuffixForChain(await client.chainId().catch(() => 1n));
   const doBuild = opts.build !== false;
   if (doBuild) runBuild(root, log);
 
@@ -119,7 +126,7 @@ export async function deploy(
 
   return {
     name: opts.name,
-    url: siteHost(opts.name),
+    url: siteHost(opts.name, suffix),
     manifestHash: site.manifestHash,
     fileCount: Object.keys(site.manifest.files).length,
     upload,

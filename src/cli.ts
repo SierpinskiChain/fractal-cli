@@ -223,6 +223,7 @@ async function main(argv: string[]): Promise<number> {
         outDir: str(parsed, "out"),
         routesFile: str(parsed, "routes"),
         routes: parsed.flags["clean-urls"] === true ? { cleanUrls: true } : undefined,
+        ...(config.hostSuffix ? { hostSuffix: config.hostSuffix } : {}),
         log,
       });
       if (json) console.log(JSON.stringify(result, null, 2));
