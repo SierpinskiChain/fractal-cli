@@ -3,6 +3,14 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.4 — 2026-12-23
+
+### Added
+- Site host suffix follows the chain: `spcapp.dev` on the test network
+  (chain id 2), `spcapp.net` otherwise (mainnet). `deploy` prints the
+  chain's URL (`https://<name>.spcapp.dev` on testnet); `--suffix` /
+  `FRACTAL_HOST_SUFFIX` overrides.
+
 ## 0.3.3 — 2026-12-19
 
 ### Changed
