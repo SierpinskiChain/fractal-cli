@@ -3,6 +3,17 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.5 — 2026-12-24
+
+### Added
+- `deploy --force`: re-upload every blob instead of skipping ones the gateway
+  reports as present (`HEAD /blob/:hash` → 200). A storage-v2 blob whose shard
+  bytes went missing (its metadata still exists, `storageStat` reports
+  `complete`, but no holder has the shard) was skipped by the idempotent
+  upload, so `fractal deploy` could not heal it — the site stayed `502`.
+  `--force` re-PUTs the bytes, `storagePut` re-places the shards on the
+  holders, and the page serves again.
+
 ## 0.3.4 — 2026-12-23
 
 ### Added
