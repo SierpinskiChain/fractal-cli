@@ -36,6 +36,10 @@ export interface DeployOptions {
   gatewayToken?: string;
   /** Run the build script before reading files (default true). */
   build?: boolean;
+  /** Re-upload every blob instead of skipping ones the gateway reports as
+   *  present (default false). Heals a storage-v2 blob whose shard bytes went
+   *  missing while its metadata still exists (`HEAD /blob/:hash` → 200). */
+  force?: boolean;
   /** Directory produced by the build (`dist`, `out`, `build`); override with `outDir`. */
   outDir?: string;
   /** Route config (or a path to a `fractal.json` routes file). */
@@ -112,6 +116,7 @@ export async function deploy(
 
   const upload = await uploadSite(site, opts.gatewayUrl, {
     writeToken: opts.gatewayToken,
+    skipExisting: !opts.force,
     onProgress: (done, total, hash) => log(`upload ${done}/${total} ${hash.slice(0, 12)}…`),
   });
   log(`uploaded ${upload.uploaded}, skipped ${upload.skipped} (already present)`);

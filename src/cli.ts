@@ -36,7 +36,7 @@ interface Parsed {
   flags: Record<string, string | boolean>;
 }
 
-const BOOLEAN_FLAGS = new Set(["json", "no-build", "build", "help", "version", "clean-urls"]);
+const BOOLEAN_FLAGS = new Set(["json", "no-build", "build", "help", "version", "clean-urls", "force"]);
 
 function parseArgs(argv: string[]): Parsed {
   const positional: string[] = [];
@@ -113,7 +113,9 @@ Commands:
   login                                create the local wallet (prints the address)
   deploy [dir] [--name N]              build → manifest → blobs → sitePublish
         [--entry /index.html] [--fallback /index.html|null] [--periods N]
-        [--no-build] [--out DIR] [--routes FILE]
+        [--no-build] [--out DIR] [--routes FILE] [--force] (--force: re-upload
+        every blob instead of skipping present ones — heals a blob whose
+        storage-v2 shards went missing)
   site ls                              list your sites
   site get <name|address>              show a site record
   site renew <name> [--periods N]      extend the hosting period (1..12)
@@ -220,6 +222,7 @@ async function main(argv: string[]): Promise<number> {
         gatewayUrl: config.gatewayUrl,
         gatewayToken: config.gatewayToken,
         build: parsed.flags["no-build"] !== true,
+        force: parsed.flags["force"] === true,
         outDir: str(parsed, "out"),
         routesFile: str(parsed, "routes"),
         routes: parsed.flags["clean-urls"] === true ? { cleanUrls: true } : undefined,

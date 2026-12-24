@@ -189,6 +189,55 @@ describe("deploy", () => {
     }
   });
 
+  test("force re-uploads blobs the gateway already reports (heals a missing-shard blob)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "fractal-site-"));
+    const site = join(dir, "dist");
+    mkdirSync(site, { recursive: true });
+    writeFileSync(join(site, "index.html"), "<html></html>");
+
+    const dirHome = mkdtempSync(join(tmpdir(), "fractal-home-"));
+    const { wallet } = createWallet(join(dirHome, "wallet"));
+    const config = resolveConfig({ rpc: "http://node.test", gateway: "http://gw.test" }, {});
+    const client = new FractalClient(config, wallet);
+    const { fetchImpl } = makeRpcStub();
+    const puts: string[] = [];
+    // Every blob already "exists" (HEAD → 200), like a storage-v2 object whose
+    // metadata survived but whose shard bytes went missing.
+    const gatewayFetch = (async (input: string, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      const m = url.match(/\/(blob|manifest)\/([0-9a-f]+)$/);
+      if (!m) return new Response("no", { status: 404 });
+      if (method === "HEAD") return new Response(null, { status: 200 });
+      if (method === "PUT") {
+        puts.push(m[2]!);
+        return Response.json({ hash: m[2]!, len: 1 }, { status: 201 });
+      }
+      return new Response("no", { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.startsWith("http://gw.test")) return gatewayFetch(url, init);
+      return fetchImpl(url, init);
+    }) as typeof fetch;
+    try {
+      // Without --force: every blob is skipped (HEAD says present).
+      const skipped = await deploy(client, { dir, name: "myapp", gatewayUrl: "http://gw.test", build: false, periods: 1 });
+      expect(skipped.upload.uploaded).toBe(0);
+      expect(skipped.upload.skipped).toBe(2); // index + manifest
+      expect(puts).toEqual([]);
+      // With --force: every blob is PUT again.
+      const forced = await deploy(client, { dir, name: "myapp", gatewayUrl: "http://gw.test", build: false, periods: 1, force: true });
+      expect(forced.upload.uploaded).toBe(2);
+      expect(forced.upload.skipped).toBe(0);
+      expect(puts.length).toBe(2);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
   test("findOutputDir prefers dist/out/build/public with index.html", () => {
     const dir = mkdtempSync(join(tmpdir(), "fractal-find-"));
     expect(findOutputDir(dir)).toBeNull();
