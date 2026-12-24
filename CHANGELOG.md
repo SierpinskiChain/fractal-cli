@@ -3,6 +3,13 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.3.6 — 2026-12-24
+
+### Fixed
+- 0.3.5's npm tarball did not include `--force` (the release subtree-split the
+  committed tree, and the source edits were uncommitted at that moment).
+  This release ships it for real (commit the source before `tools/release-fractal-cli.sh`).
+
 ## 0.3.5 — 2026-12-24
 
 ### Added
