@@ -113,9 +113,11 @@ Commands:
   login                                create the local wallet (prints the address)
   deploy [dir] [--name N]              build → manifest → blobs → sitePublish
         [--entry /index.html] [--fallback /index.html|null] [--periods N]
-        [--no-build] [--out DIR] [--routes FILE] [--force] (--force: re-upload
-        every blob instead of skipping present ones — heals a blob whose
-        storage-v2 shards went missing)
+        [--no-build] [--out DIR] [--routes FILE] [--force] [--replicas N]
+        (--force: re-upload every blob instead of skipping present ones — heals a
+        blob whose storage-v2 shards went missing. --replicas N: pin each blob
+        to N holders instead of the K=3 default, e.g. --replicas 13 so every
+        node serves the site locally)
   site ls                              list your sites
   site get <name|address>              show a site record
   site renew <name> [--periods N]      extend the hosting period (1..12)
@@ -223,6 +225,7 @@ async function main(argv: string[]): Promise<number> {
         gatewayToken: config.gatewayToken,
         build: parsed.flags["no-build"] !== true,
         force: parsed.flags["force"] === true,
+        ...(str(parsed, "replicas") ? { replicas: Number(str(parsed, "replicas")) } : {}),
         outDir: str(parsed, "out"),
         routesFile: str(parsed, "routes"),
         routes: parsed.flags["clean-urls"] === true ? { cleanUrls: true } : undefined,

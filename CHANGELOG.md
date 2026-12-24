@@ -3,6 +3,14 @@
 All notable changes to `@sierpinskichain/fractal` (the Fractal CLI) are
 documented in this file.
 
+## 0.4.0 — 2026-12-24
+
+### Added
+- `deploy --replicas N`: pin each uploaded blob to N storage holders instead of
+  the K=3 default (`?replicas=N` on `PUT /blob/:hash`). `--replicas 13` puts a
+  copy on every provider so any node serves the site locally; omit for the
+  default. Also raises `@sierpinskichain/sdk` to `^1.21.0`.
+
 ## 0.3.6 — 2026-12-24
 
 ### Fixed

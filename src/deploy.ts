@@ -40,6 +40,10 @@ export interface DeployOptions {
    *  present (default false). Heals a storage-v2 blob whose shard bytes went
    *  missing while its metadata still exists (`HEAD /blob/:hash` → 200). */
   force?: boolean;
+  /** Ask the storage network for a wider holder set than the K=3 default
+   *  (`?replicas=N` on each blob PUT). e.g. 13 pins the site to every
+   *  provider so any node serves it locally. Omit for the K=3 default. */
+  replicas?: number;
   /** Directory produced by the build (`dist`, `out`, `build`); override with `outDir`. */
   outDir?: string;
   /** Route config (or a path to a `fractal.json` routes file). */
@@ -117,6 +121,7 @@ export async function deploy(
   const upload = await uploadSite(site, opts.gatewayUrl, {
     writeToken: opts.gatewayToken,
     skipExisting: !opts.force,
+    ...(opts.replicas ? { replicas: opts.replicas } : {}),
     onProgress: (done, total, hash) => log(`upload ${done}/${total} ${hash.slice(0, 12)}…`),
   });
   log(`uploaded ${upload.uploaded}, skipped ${upload.skipped} (already present)`);

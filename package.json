@@ -1,6 +1,6 @@
 {
   "name": "@sierpinskichain/fractal",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "Fractal CLI — deploy static sites to SierpinskiChain, manage sites, domains and fees",
   "type": "module",
   "bin": {
@@ -21,7 +21,7 @@
     "prepublishOnly": "bun run test && bun run typecheck && bun run build"
   },
   "dependencies": {
-    "@sierpinskichain/sdk": "^1.18.0"
+    "@sierpinskichain/sdk": "^1.21.0"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
